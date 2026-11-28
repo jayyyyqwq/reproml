@@ -1,0 +1,22 @@
+stages:
+  prepare:
+    cmd: uv run reproml prepare
+    deps:
+      - src/reproml/data.py
+    params:
+      - params.toml:
+          - prepare
+    outs:
+      - data
+  train:
+    cmd: uv run reproml train
+    deps:
+      - data
+      - src/reproml/train.py
+    params:
+      - params.toml:
+          - train
+    outs: []
+    metrics:
+      - metrics.json:
+          cache: false

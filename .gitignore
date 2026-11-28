@@ -1,0 +1,21 @@
+.env
+*.verdicts.jsonl
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+out/
+
+# pipeline outputs
+/data/
+mlflow.db
+mlruns/
+metrics.json
+.dvc/cache
+.dvc/tmp
+
+# Local publishing materials
+/linkedin.md
+/github.sh

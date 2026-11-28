@@ -1,0 +1,35 @@
+name: train-and-gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["params.toml", "src/**", "dvc.yaml"]
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    # The champion alias lives in an MLflow server, so this job needs one.
+    # Set the repository variable MLFLOW_TRACKING_URI (and optionally the secret MLFLOW_TRACKING_TOKEN).
+    if: ${{ vars.MLFLOW_TRACKING_URI != '' }}
+    env:
+      MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+      MLFLOW_TRACKING_TOKEN: ${{ secrets.MLFLOW_TRACKING_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Reproduce the pipeline
+        run: uv run dvc init --no-scm -q -f && uv run dvc repro
+      - name: Promotion gate
+        run: uv run reproml gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: metrics
+          path: metrics.json
