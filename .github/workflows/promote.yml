@@ -28,7 +28,7 @@ jobs:
         run: uv run dvc init --no-scm -q -f && uv run dvc repro
       - name: Promotion gate
         run: uv run reproml gate
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: metrics
